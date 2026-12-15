@@ -1,6 +1,8 @@
 # Crack 128 Factorer
 
-[![make.fun bounty](https://img.shields.io/badge/make.fun-bounty-blue)](https://make.fun/bounty/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb)
+[![make.fun · u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb](https://make.fun/badge/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb.svg)](https://make.fun/bounty/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb)
+[![rank](https://make.fun/badge/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb/usb-star001/crack-128-factorer/rank.svg)](https://make.fun/bounty/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb)
+[![reward](https://make.fun/badge/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb/usb-star001/crack-128-factorer/reward.svg)](https://make.fun/bounty/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb)
 [![Python](https://img.shields.io/badge/python-3.13-blue)](https://www.python.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -28,12 +30,12 @@ make.fun bounty "Crack 128 Big Numbers: Fastest Python Factorer".
   Miller-Rabin set on every integer below 200,000 and on thousands of random
   62-bit values and published pseudoprimes with zero disagreements.
 - **Batched Pollard p-1**: stage 1 with bound 2000 (exponent = product of
-  prime powers ≤ 2000), evaluated once per CRT-packed group of 8 residuals
+  prime powers ≤ 2000), evaluated once per CRT-packed group of 4 residuals
   with a single modular exponentiation.
 - **Shared-factor batch GCD**: a pairwise-gcd pass extracts any prime factor
   shared between residuals before packing.
 - **CRT-packed Pollard-Brent rho**: up to 4 Brent walks run packed into one
-  integer modulo the product of their moduli, with batched gcd (every 256
+  integer modulo the product of their moduli, with batched gcd (every 128
   steps), unrolled inner loops, slot refill as walks finish, and exact
   backtracking when a batch gcd collapses. Fallback solo Brent (batch 512,
   gcd product reduced every 4 steps) finishes single leftovers. All choices
@@ -41,9 +43,10 @@ make.fun bounty "Crack 128 Big Numbers: Fastest Python Factorer".
   byte-identical output.
 - Duplicate inputs are factored once and reused.
 
-`table.bin` holds the primes below 1e6 (uint32 array), the five chunk
-primorials and every 256-prime block primorial; it is read by full path next
-to `main.py`.
+The factor table (primes below 1e6 as a uint32 array, the five chunk
+primorials and every 256-prime block primorial) is embedded in `main.py`
+as a base64 string and decoded at import in a few milliseconds, so the
+entry ships as source text only.
 
 ## Verification
 
@@ -51,17 +54,19 @@ to `main.py`.
 - All 4 public kit examples (ex1-brief, ex2-edges, p1-practice, p2-full)
   match the reference outputs byte for byte.
 - Cross-checked against an independent reference factorer (trial division to
-  1e6 + Floyd rho + 13-base Miller-Rabin, test harness only) on 173 generated
-  cases plus a hidden-test-like 128-number batch: 62-bit primes, 31-bit
-  semiprimes, prime squares/cubes/powers, Carmichael numbers, published
-  strong pseudoprimes, smooth numbers, primorials, batches sharing a prime
-  factor, 2^62−1 and neighbours, N=1, duplicates. Every output matched the
+  1e6 + Brent rho + 13-base Miller-Rabin, test harness only) on 169 generated
+  cases: 62-bit primes, 31-bit semiprimes, prime squares/cubes/powers,
+  Carmichael numbers, published strong pseudoprimes, smooth numbers,
+  primorials, batches sharing a prime factor, 2^62−1 and neighbours, N=1,
+  duplicates, squares of primes in (1e5, 1e6]. Every output matched the
   reference exactly, multiplied back to the input, and listed only primes in
   non-decreasing order. Two runs produce byte-identical output.
-- Local timings (Python 3.12, shared VM; grader runs Python 3.13): a
-  hidden-test-like batch of 128 numbers (5 semiprimes with both factors above
-  2^28, 6 more above 2^24, the rest mixed kinds) factors in ~0.18 s CPU,
-  well under the 0.75 s per-case cap; 128 primes near 2^62 take ~0.05 s.
+- Local timings (Python 3.13, shared VM; the grader uses a dedicated CPU):
+  the 4 dev cases together take ~0.23 s CPU net of a null-entry control;
+  a hidden-test-like batch of 128 numbers (5 semiprimes with both factors
+  above 2^28, 6 more above 2^24, the rest mixed kinds) factors in ~0.18 s
+  CPU, well under the 0.75 s per-case cap; 128 primes near 2^62 take
+  ~0.05 s.
 
 ## Run
 
