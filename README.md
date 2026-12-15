@@ -34,19 +34,20 @@ make.fun bounty "Crack 128 Big Numbers: Fastest Python Factorer".
   with a single modular exponentiation.
 - **Shared-factor batch GCD**: a pairwise-gcd pass extracts any prime factor
   shared between residuals before packing.
-- **CRT-packed Pollard-Brent rho**: up to 4 Brent walks run packed into one
-  integer modulo the product of their moduli, with batched gcd (every 128
-  steps), unrolled inner loops, slot refill as walks finish, and exact
-  backtracking when a batch gcd collapses. Fallback solo Brent (batch 512,
-  gcd product reduced every 4 steps) finishes single leftovers. All choices
+- **CRT-packed Pollard-Brent rho**: Brent walks run in fixed groups of 4
+  packed into one integer modulo the product of their moduli, each group
+  with its own Brent window, batched gcd (every 128 steps), unrolled inner
+  loops, and exact backtracking when a batch gcd collapses; finished
+  walks leave the pack. Fallback solo Brent (batch 512, gcd product
+  reduced every 4 steps) finishes single leftovers. All choices
   are deterministic (fixed polynomial x²+1, fixed starts), so two runs write
   byte-identical output.
 - Duplicate inputs are factored once and reused.
 
 The factor table (primes below 1e6 as a uint32 array, the five chunk
-primorials and every 256-prime block primorial) is embedded in `main.py`
-as a base64 string and decoded at import in a few milliseconds, so the
-entry ships as source text only.
+primorials and every 256-prime block primorial) ships as base64 text in
+`table_data.txt`, read by full path next to `main.py` and decoded at
+import in a few milliseconds, so the entry is source text only.
 
 ## Verification
 
@@ -62,11 +63,12 @@ entry ships as source text only.
   reference exactly, multiplied back to the input, and listed only primes in
   non-decreasing order. Two runs produce byte-identical output.
 - Local timings (Python 3.13, shared VM; the grader uses a dedicated CPU):
-  the 4 dev cases together take ~0.23 s CPU net of a null-entry control;
+  the 4 dev cases together take ~0.22 s CPU net of a null-entry control;
   a hidden-test-like batch of 128 numbers (5 semiprimes with both factors
-  above 2^28, 6 more above 2^24, the rest mixed kinds) factors in ~0.18 s
+  above 2^28, 6 more above 2^24, the rest mixed kinds) factors in ~0.13 s
   CPU, well under the 0.75 s per-case cap; 128 primes near 2^62 take
-  ~0.05 s.
+  ~0.01 s; even 128 hard 31-bit semiprimes (beyond the hidden spec) take
+  ~1.9 s CPU in total.
 
 ## Run
 
